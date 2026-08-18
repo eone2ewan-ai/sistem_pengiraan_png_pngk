@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pengiraan PNG &amp; PNGK — Teknologi Kimpalan JTM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8;
+  --bg-panel:#ffffff;
+  --bg-panel-2:#eef1f6;
+  --border:#dde2e9;
+  --text:#1c2230;
+  --text-dim:#636b7a;
+  --text-faint:#9aa1ad;
+  --arc:#0091ea;
+  --spark:#ff6b35;
+  --amber:#e08a1e;
+  --good:#0f9d58;
+  --bad:#e0393e;
+  --mono:'JetBrains Mono',monospace;
+  --disp:'Oswald',sans-serif;
+  --body:'Inter',sans-serif;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(0,145,234,.06), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(255,107,53,.05), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  min-height:100vh;
+  padding-bottom:60px;
+}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 0;}
+
+/* ===== Header ===== */
+header{
+  border-bottom:1px solid var(--border);
+  padding-bottom:20px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.18em;
+  color:var(--spark);
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+}
+.eyebrow::before{content:'';width:8px;height:8px;background:var(--spark);box-shadow:0 0 8px 2px rgba(255,107,53,.35);border-radius:1px;}
+h1{
+  font-family:var(--disp);
+  font-weight:600;
+  font-size:clamp(22px,3.4vw,32px);
+  margin:0;
+  letter-spacing:.01em;
+  line-height:1.15;
+  color:var(--text);
+}
+h1 span{color:var(--arc);}
+.subtitle{color:var(--text-dim);font-size:13.5px;margin-top:6px;max-width:540px;}
+.course-tag{
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--text-dim);
+  border:1px solid var(--border);
+  background:var(--bg-panel);
+  padding:8px 12px;
+  border-radius:4px;
+  text-align:right;
+  line-height:1.6;
+  box-shadow:0 1px 2px rgba(20,30,50,.04);
+}
+.course-tag b{color:var(--text);font-weight:600;}
+
+/* ===== Program selector ===== */
+.program-select{
+  display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;
+}
+.program-btn{
+  flex:1;min-width:230px;
+  text-align:left;
+  background:var(--bg-panel);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:14px 16px;
+  cursor:pointer;
+  transition:.15s;
+  box-shadow:0 1px 2px rgba(20,30,50,.04);
+}
+.program-btn:hover{border-color:var(--arc);}
+.program-btn.active{
+  border-color:var(--arc);
+  background:linear-gradient(135deg, rgba(0,145,234,.07), rgba(255,107,53,.05));
+  box-shadow:0 2px 8px rgba(0,145,234,.12);
+}
+.program-btn .p-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);margin-bottom:4px;}
+.program-btn.active .p-eyebrow{color:var(--arc);}
+.program-btn .p-name{font-family:var(--disp);font-size:17px;font-weight:600;color:var(--text);}
+.program-btn .p-meta{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:4px;}
+.program-btn .p-check{float:right;font-size:16px;color:var(--arc);opacity:0;}
+.program-btn.active .p-check{opacity:1;}
+
+/* ===== Tabs ===== */
+.tabs{
+  display:flex;
+  gap:6px;
+  margin-bottom:22px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+}
+.tab-btn{
+  font-family:var(--disp);
+  font-size:14px;
+  letter-spacing:.03em;
+  background:transparent;
+  color:var(--text-dim);
+  border:none;
+  padding:10px 16px;
+  cursor:pointer;
+  position:relative;
+  border-radius:6px 6px 0 0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:color .15s, background .15s;
+}
+.tab-btn:hover{color:var(--text);background:var(--bg-panel-2);}
+.tab-btn.active{color:var(--text);background:var(--bg-panel);}
+.tab-btn.active::after{
+  content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,var(--arc),var(--spark));
+}
+.tab-badge{
+  font-family:var(--mono);
+  font-size:10px;
+  background:var(--bg-panel-2);
+  color:var(--text-faint);
+  border:1px solid var(--border);
+  padding:1px 6px;
+  border-radius:10px;
+}
+.tab-badge.done{color:var(--good);border-color:rgba(15,157,88,.35);background:rgba(15,157,88,.08);}
+
+/* ===== Panels ===== */
+.panel{display:none;}
+.panel.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.sem-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.sem-head h2{font-family:var(--disp);font-size:19px;font-weight:500;margin:0;color:var(--text);}
+.sem-head h2 b{color:var(--arc);}
+.sem-min{font-family:var(--mono);font-size:11.5px;color:var(--text-dim);}
+
+/* ===== PNGK live banner ===== */
+.pngk-banner{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  background:linear-gradient(90deg, rgba(0,145,234,.07), rgba(255,107,53,.05));
+  border:1px solid var(--border);
+  border-left:3px solid var(--arc);
+  border-radius:8px;
+  padding:14px 18px;
+  margin-bottom:16px;
+}
+.pngk-banner .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);margin-bottom:4px;}
+.pngk-banner .val{font-family:var(--disp);font-size:30px;font-weight:600;color:var(--text);line-height:1;}
+.pngk-banner .right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.pngk-banner .sub{font-family:var(--mono);font-size:11.5px;color:var(--text-dim);}
+
+/* ===== Table ===== */
+.table-wrap{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+  margin-bottom:18px;
+  box-shadow:0 1px 2px rgba(20,30,50,.04);
+}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-faint);
+  text-align:left;
+  padding:11px 12px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-panel-2);
+}
+tbody td{
+  padding:10px 12px;
+  border-bottom:1px solid var(--border);
+  font-size:13.5px;
+  vertical-align:middle;
+}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:rgba(0,145,234,.03);}
+.kod{font-family:var(--mono);font-size:11.5px;color:var(--text-dim);}
+.nama{color:var(--text);}
+.kredit-cell{font-family:var(--mono);text-align:center;color:var(--text-dim);}
+.markah-input{
+  width:76px;
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:13.5px;
+  padding:6px 8px;
+  border-radius:4px;
+  text-align:center;
+  transition:border-color .15s, box-shadow .15s;
+}
+.markah-input:focus{outline:none;border-color:var(--arc);box-shadow:0 0 0 2px rgba(0,145,234,.15);}
+.markah-input.invalid{border-color:var(--bad);}
+.gred-pill{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:12.5px;
+  padding:3px 9px;
+  border-radius:20px;
+  display:inline-block;
+  min-width:34px;
+  text-align:center;
+}
+.g-cemerlang{background:rgba(0,145,234,.12);color:#0072b8;}
+.g-baik{background:rgba(15,157,88,.12);color:#0d7d47;}
+.g-terampil{background:rgba(224,138,30,.14);color:#a8630f;}
+.g-belum{background:rgba(224,57,62,.12);color:#c1272d;}
+
+/* ===== Academic status badges ===== */
+.status-badge{
+  font-family:var(--mono);font-weight:700;font-size:12.5px;
+  padding:4px 12px;border-radius:20px;display:inline-block;
+}
+.st-lulus{background:rgba(15,157,88,.14);color:#0d7d47;}
+.st-bersyarat{background:rgba(0,145,234,.14);color:#0072b8;}
+.st-dap{background:rgba(224,138,30,.16);color:#a8630f;}
+.st-gagal{background:rgba(224,57,62,.14);color:#c1272d;}
+.st-none{background:var(--bg-panel-2);color:var(--text-faint);border:1px dashed var(--border);}
+
+.status-banner{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 18px;
+  margin-bottom:16px;
+}
+.status-banner .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;}
+.status-banner .note{font-size:12.5px;color:var(--text-dim);max-width:520px;}
+.g-empty{background:transparent;color:var(--text-faint);border:1px dashed var(--border);}
+.tahap-txt{font-size:12px;color:var(--text-dim);}
+.mata-cell{font-family:var(--mono);text-align:center;color:var(--text-dim);}
+.hw-select{
+  background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);
+  font-family:var(--mono);font-size:11.5px;padding:5px 8px;border-radius:4px;
+}
+tfoot td{
+  padding:11px 12px;
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--text-dim);
+  background:var(--bg-panel-2);
+  border-top:1px solid var(--border);
+}
+tfoot .jumlah-label{text-transform:uppercase;letter-spacing:.06em;}
+tfoot .jumlah-val{color:var(--text);font-weight:600;font-size:14px;}
+
+/* ===== Semester summary strip ===== */
+.sum-strip{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:6px;
+}
+@media (max-width:640px){.sum-strip{grid-template-columns:repeat(2,1fr);}}
+.sum-card{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  box-shadow:0 1px 2px rgba(20,30,50,.04);
+}
+.sum-card .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;}
+.sum-card .val{font-family:var(--disp);font-size:24px;font-weight:600;color:var(--text);}
+.sum-card .val.accent{color:var(--arc);}
+.sum-card .sub{font-size:11px;color:var(--text-dim);margin-top:3px;}
+
+/* ===== Dashboard (Ringkasan tab) ===== */
+.dash-top{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  gap:20px;
+  margin-bottom:22px;
+}
+@media (max-width:720px){.dash-top{grid-template-columns:1fr;}}
+
+.gauge-card{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  box-shadow:0 1px 2px rgba(20,30,50,.04);
+}
+.gauge-card .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:4px;}
+.gauge-num{font-family:var(--disp);font-size:38px;font-weight:600;margin-top:-8px;color:var(--text);}
+.gauge-tahap{font-family:var(--mono);font-size:12px;padding:4px 12px;border-radius:20px;margin-top:6px;}
+
+.credit-progress-card{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  box-shadow:0 1px 2px rgba(20,30,50,.04);
+}
+.credit-progress-card .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px;}
+.weld-track{
+  position:relative;
+  height:14px;
+  background:var(--bg-panel-2);
+  border:1px solid var(--border);
+  border-radius:7px;
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.weld-fill{
+  position:absolute;left:0;top:0;bottom:0;
+  background:repeating-linear-gradient(115deg,var(--spark) 0 6px,#ff9a63 6px 9px,var(--spark) 9px 15px);
+  border-radius:7px 0 0 7px;
+  transition:width .4s ease;
+}
+.weld-caption{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text-dim);}
+.weld-caption b{color:var(--text);}
+.sem-mini-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.sem-mini{
+  flex:1;min-width:78px;
+  background:var(--bg-panel-2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:8px 10px;
+  text-align:center;
+}
+.sem-mini .n{font-family:var(--mono);font-size:9.5px;color:var(--text-faint);}
+.sem-mini .p{font-family:var(--disp);font-size:16px;font-weight:600;color:var(--text);margin-top:2px;}
+.sem-mini.empty .p{color:var(--text-faint);}
+
+.transkrip-title{font-family:var(--disp);font-size:16px;color:var(--text);margin:26px 0 10px;display:flex;align-items:center;gap:10px;}
+.transkrip-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ===== Reference table (Jadual Gred) ===== */
+.ref-toggle{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);
+  font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:6px;cursor:pointer;
+  margin-bottom:16px;
+}
+.ref-toggle:hover{color:var(--text);border-color:var(--arc);}
+.ref-panel{display:none;margin-bottom:20px;}
+.ref-panel.open{display:block;}
+.ref-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:12.5px;}
+.ref-grid .h{background:var(--bg-panel-2);font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);padding:9px 12px;border-bottom:1px solid var(--border);}
+.ref-grid .c{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text-dim);}
+.ref-grid .c b{color:var(--text);font-family:var(--mono);}
+@media (max-width:640px){.ref-grid{grid-template-columns:1fr 1fr;}}
+
+/* ===== Notes / actions ===== */
+.notes{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-left:3px solid var(--amber);
+  border-radius:0 8px 8px 0;
+  padding:14px 16px;
+  font-size:12.5px;
+  color:var(--text-dim);
+  margin-bottom:20px;
+  line-height:1.7;
+}
+.notes b{color:var(--text);}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.btn{
+  font-family:var(--mono);font-size:12px;
+  background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);
+  padding:9px 16px;border-radius:6px;cursor:pointer;transition:.15s;
+}
+.btn:hover{color:var(--text);border-color:var(--text-dim);}
+.btn.primary{background:linear-gradient(90deg,rgba(0,145,234,.10),rgba(255,107,53,.08));color:var(--text);border-color:var(--arc);}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad);}
+
+footer{text-align:center;color:var(--text-faint);font-family:var(--mono);font-size:10.5px;margin-top:34px;letter-spacing:.04em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">ADTEC JTM Kampus Perai · IERWAN BIN AB KARIM</div>
+      <h1>Sistem Pengiraan <span>PNG</span> &amp; <span>PNGK</span></h1>
+      <div class="subtitle">Masukkan markah bagi setiap modul — gred, nilai kredit, PNG semester dan PNGK kumulatif dikira secara automatik.</div>
+    </div>
+    <div class="course-tag">
+      KOD KURSUS: <b id="courseTagCode">SWKA03</b><br>
+      <span id="courseTagName">SIJIL TEKNOLOGI KIMPALAN</span><br>
+      JUMLAH KREDIT KURSUS: <b id="courseTagKredit">65</b>
+    </div>
+  </header>
+
+  <div class="program-select" id="programSelect"></div>
+
+  <div class="tabs" id="tabBar"></div>
+
+  <div id="panels"></div>
+
+  <button class="ref-toggle" id="refToggle">▸ Papar Jadual Gred Rujukan</button>
+  <div class="ref-panel" id="refPanel">
+    <div class="sem-min" id="refGridLabel" style="margin-bottom:8px;"></div>
+    <div class="ref-grid" id="refGrid"></div>
+  </div>
+
+  <button class="ref-toggle" id="statusRefToggle">▸ Papar Kriteria Status Akademik</button>
+  <div class="ref-panel" id="statusRefPanel">
+    <div class="sem-min" id="statusRefLabel" style="margin-bottom:8px;"></div>
+    <div class="table-wrap"><table id="statusRefTable"></table></div>
+  </div>
+
+  <div class="notes">
+    <b>Nota &amp; Panduan Penggunaan:</b><br>
+    • Sistem menyokong <b>enam program</b>: Sijil &amp; Diploma Teknologi Kimpalan (SWKA03 / DWKA34), Sijil &amp; Diploma Teknologi Automotif Servis (STAS03 / DTAS34), dan Sijil &amp; Diploma Teknologi Komputer Sistem (F01 / G01) — pilih program di atas, dan data setiap program disimpan berasingan.<br>
+    • <b>Skema gred berbeza mengikut program:</b> Kimpalan &amp; Automotif Servis guna skema A–F (95–100 hingga 0–59.99, status Terampil), manakala Komputer (Sistem) guna skema A–E (90–100 hingga 0–34.99, status Lulus/Gagal). Jadual Gred Rujukan di bawah automatik memaparkan skema program yang sedang dipilih.<br>
+    • PNG (Purata Nilai Gred) dikira bagi <b>setiap semester</b>: Jumlah (Kredit × Nilai Gred) ÷ Jumlah Kredit modul bergred semester itu.<br>
+    • PNGK (PNG Kumulatif) dikira merentasi <b>semua modul bergred yang telah dimasukkan markahnya</b> dalam program yang dipilih, dari Semester 1 hingga semester terkini.<br>
+    • Modul bertanda <span style="color:var(--text)">HW (Hours Worked)</span> seperti Ko-Kurikulum tidak mempunyai nilai kredit GPA — statusnya direkod sebagai <b>LULUS/GAGAL</b> sahaja dan tidak menjejaskan PNG/PNGK.<br>
+    • Gred <b style="color:var(--bad)">F</b> (0–59.99) disifatkan <b>Belum Terampil</b> — modul berkenaan perlu diulang mengikut polisi institusi.<br>
+    • Data disimpan sementara dalam sesi ini sahaja (tidak disimpan kekal). Gunakan <b>Cetak Transkrip</b> untuk simpan salinan rasmi.
+    <div class="actions">
+      <button class="btn primary" onclick="window.print()">🖨 Cetak Transkrip</button>
+      <button class="btn danger" id="resetBtn">↺ Reset Markah Program Ini</button>
+    </div>
+  </div>
+
+  <footer>SISTEM PENGIRAAN PNG / PNGK — SIJIL &amp; DIPLOMA</footer>
+</div>
+
+<script>
+/* ================= GRADE TABLES ================= */
+/* Used by Sijil/Diploma Kimpalan & Automotif Servis programs */
+const GRADE_TABLE_KEMAHIRAN = [
+  {min:95,max:100,   gred:'A',  nilai:4.00, tahap:'Terampil Cemerlang', cls:'g-cemerlang'},
+  {min:90,max:94.99,  gred:'A-', nilai:3.70, tahap:'Terampil Cemerlang', cls:'g-cemerlang'},
+  {min:85,max:89.99,  gred:'B+', nilai:3.30, tahap:'Terampil Baik',      cls:'g-baik'},
+  {min:80,max:84.99,  gred:'B',  nilai:3.00, tahap:'Terampil Baik',      cls:'g-baik'},
+  {min:75,max:79.99,  gred:'B-', nilai:2.70, tahap:'Terampil Baik',      cls:'g-baik'},
+  {min:70,max:74.99,  gred:'C+', nilai:2.30, tahap:'Terampil',           cls:'g-terampil'},
+  {min:60,max:69.99,  gred:'C',  nilai:2.00, tahap:'Terampil',           cls:'g-terampil'},
+  {min:0, max:59.99,  gred:'F',  nilai:0,    tahap:'Belum Terampil',     cls:'g-belum'},
+];
+
+/* Used by Sijil/Diploma Teknologi Komputer (Sistem) programs */
+const GRADE_TABLE_KOMPUTER = [
+  {min:90,max:100,    gred:'A',  nilai:4.00, tahap:'Lulus Cemerlang', cls:'g-cemerlang'},
+  {min:80,max:89.99,  gred:'A-', nilai:3.67, tahap:'Lulus Cemerlang', cls:'g-cemerlang'},
+  {min:70,max:79.99,  gred:'B+', nilai:3.33, tahap:'Lulus Baik',      cls:'g-baik'},
+  {min:65,max:69.99,  gred:'B',  nilai:3.00, tahap:'Lulus Baik',      cls:'g-baik'},
+  {min:60,max:64.99,  gred:'B-', nilai:2.67, tahap:'Lulus Baik',      cls:'g-baik'},
+  {min:55,max:59.99,  gred:'C+', nilai:2.33, tahap:'Lulus',           cls:'g-terampil'},
+  {min:50,max:54.99,  gred:'C',  nilai:2.00, tahap:'Lulus',           cls:'g-terampil'},
+  {min:45,max:49.99,  gred:'C-', nilai:1.67, tahap:'Gagal',           cls:'g-belum'},
+  {min:40,max:44.99,  gred:'D+', nilai:1.33, tahap:'Gagal',           cls:'g-belum'},
+  {min:35,max:39.99,  gred:'D',  nilai:1.00, tahap:'Gagal',           cls:'g-belum'},
+  {min:0, max:34.99,  gred:'E',  nilai:0,    tahap:'Gagal',           cls:'g-belum'},
+];
+
+/* ================= PROGRAMS ================= */
+const PROGRAMS = {
+  sijil: {
+    key:'sijil',
+    code:'SWKA03',
+    name:'Sijil Teknologi Kimpalan',
+    shortLabel:'Sijil',
+    totalKredit:65,
+    gradeTable: GRADE_TABLE_KEMAHIRAN,
+    curriculum:[
+      {sem:1, kredit_min:17, modules:[
+        {kod:'SWKA03-12-01', nama:'Workshop Practice & Safety', kredit:2},
+        {kod:'SWKA03-13-02', nama:'Welding Fundamental', kredit:3},
+        {kod:'SWKA03-12-03', nama:'Welding Process 1F & 2F Plate', kredit:2},
+        {kod:'SWKA03-12-04', nama:'Welding Process GMAW & FCAW*', kredit:2},
+        {kod:'SWKA03-12-05', nama:'Welding Process 3F & 4F Plate', kredit:2},
+        {kod:'SWKA03-14-06', nama:'Welding Process 1G Plate & 1G Pipe', kredit:4},
+        {kod:'GIE011/GME021', nama:'Islamic Education / Morale Education', kredit:1},
+        {kod:'CNC101', nama:'NSC Core Abilities Level 1', kredit:1},
+        {kod:'GCC140', nama:'Co-Curriculum 1', kredit:0, hw:true},
+      ]},
+      {sem:2, kredit_min:16, modules:[
+        {kod:'SWKA03-22-01', nama:'Welding Process 2G Plate', kredit:2},
+        {kod:'SWKA03-23-02', nama:'Welding Process 2G Pipe', kredit:3},
+        {kod:'SWKA03-22-03', nama:'Welding Process GTAW*', kredit:2},
+        {kod:'SWKA03-23-04', nama:'Welding Process 3G (Uphill)', kredit:3},
+        {kod:'SWKA03-23-05', nama:'Welding Process 3G (Downhill)', kredit:3},
+        {kod:'CNC201', nama:'NSC Core Abilities Level 2', kredit:1},
+        {kod:'GFM031', nama:'Fundamental Mathematic', kredit:1},
+        {kod:'GDE041', nama:'Digital Entrepreneurship', kredit:1},
+        {kod:'CIE200', nama:'Industry Exposure', kredit:0, hw:true},
+      ]},
+      {sem:3, kredit_min:15, modules:[
+        {kod:'SWKA03-32-01', nama:'Weld Quality, Inspection & Testing', kredit:3},
+        {kod:'SWKA03-33-02', nama:'Welding Specification', kredit:2},
+        {kod:'SWKA03-33-03', nama:'Welding Process 4G', kredit:3},
+        {kod:'SWKA03-34-04', nama:'Welding Process 5G (Uphill & Downhill)', kredit:4},
+        {kod:'CNC302', nama:'NCS Core Abilities Level 3', kredit:2},
+        {kod:'GTE051', nama:'Technical English', kredit:1},
+      ]},
+      {sem:4, kredit_min:11, modules:[
+        {kod:'SWKA03-44-01', nama:'Welding Process 6G (Uphill)', kredit:4},
+        {kod:'SWKA03-43-02', nama:'Welding Process 6G (Downhill)', kredit:3},
+        {kod:'SWKA03-43-03', nama:'Welding Process 6GR', kredit:3},
+        {kod:'GWR061', nama:'Workers Right Education', kredit:1},
+      ]},
+      {sem:5, kredit_min:6, modules:[
+        {kod:'CIT306', nama:'Industrial Training', kredit:6},
+      ]},
+    ]
+  },
+  diploma: {
+    key:'diploma',
+    code:'DWKA34',
+    name:'Diploma Teknologi Kimpalan',
+    shortLabel:'Diploma',
+    totalKredit:36,
+    gradeTable: GRADE_TABLE_KEMAHIRAN,
+    curriculum:[
+      {sem:1, kredit_min:16, modules:[
+        {kod:'DWKA34-13-01', nama:'Welding Simulation*', kredit:3},
+        {kod:'DWKA34-14-02', nama:'Fabrication and Project Management', kredit:4},
+        {kod:'DWKA34-13-03', nama:'Welding Planning and Supervision', kredit:3},
+        {kod:'DWKA34-12-04', nama:'Fabrication Document Control', kredit:2},
+        {kod:'GEE071', nama:'eCommerce Entreprenuership', kredit:1},
+        {kod:'CFP401', nama:'Final Project 1', kredit:1},
+        {kod:'GCC150', nama:'Co-Curriculum 2', kredit:0, hw:true},
+        {kod:'CNC402', nama:'NSC Core Abilities Level 4', kredit:2},
+      ]},
+      {sem:2, kredit_min:12, modules:[
+        {kod:'DWKA34-23-01', nama:'Welding Inspection', kredit:3},
+        {kod:'DWKA34-22-02', nama:'Welding Metallurgy*', kredit:2},
+        {kod:'DWKA34-23-03', nama:'Safety Management', kredit:3},
+        {kod:'CFP403', nama:'Final Project 2', kredit:3},
+        {kod:'GSS081', nama:'Social Security & Workers Right', kredit:1},
+      ]},
+      {sem:3, kredit_min:8, modules:[
+        {kod:'CIT408', nama:'Industrial Training', kredit:8},
+      ]},
+    ]
+  },
+  stas: {
+    key:'stas',
+    code:'STAS03',
+    name:'Sijil Teknologi Automotif Servis',
+    shortLabel:'Sijil',
+    totalKredit:65,
+    gradeTable: GRADE_TABLE_KEMAHIRAN,
+    curriculum:[
+      {sem:1, kredit_min:16, modules:[
+        {kod:'STAS03-12-01', nama:'Workshop Practice', kredit:2},
+        {kod:'STAS03-12-02', nama:'Emission Control System', kredit:2},
+        {kod:'STAS03-13-03', nama:'Vehicle Electrical & Electronic System Service', kredit:3},
+        {kod:'STAS03-12-04', nama:'Brake System', kredit:2},
+        {kod:'STAS03-12-05', nama:'Vehicle Periodical Maintenance', kredit:2},
+        {kod:'STAS03-13-06', nama:'Manual Transaxle System', kredit:3},
+        {kod:'CNC101', nama:'NSC Core Ability Level 1', kredit:1},
+        {kod:'GIE011/GME021', nama:'Islamic Education / Morale Education', kredit:1},
+        {kod:'GCC140', nama:'Co-Curriculum 1', kredit:0, hw:true},
+      ]},
+      {sem:2, kredit_min:15, modules:[
+        {kod:'STAS03-23-01', nama:'Automatic Transaxle System', kredit:3},
+        {kod:'STAS03-23-02', nama:'Steering & Suspension System', kredit:3},
+        {kod:'STAS03-22-03', nama:'Air Conditioning System', kredit:2},
+        {kod:'STAS03-24-04', nama:'Engine Service, Diagnosis and Repair', kredit:4},
+        {kod:'CNC201', nama:'NSC Core Ability Level 2', kredit:1},
+        {kod:'GFM031', nama:'Fundamental Mathematic', kredit:1},
+        {kod:'GDE041', nama:'Digital Entrepreneurship', kredit:1},
+        {kod:'CIE200', nama:'Industry Exposure', kredit:0, hw:true},
+      ]},
+      {sem:3, kredit_min:15, modules:[
+        {kod:'STAS03-33-01', nama:'Drivetrain System Diagnosis', kredit:3},
+        {kod:'STAS03-33-02', nama:'Electrical & Electronic System Diagnosis', kredit:3},
+        {kod:'STAS03-32-03', nama:'Computer Aided Design (CAD)*', kredit:2},
+        {kod:'STAS03-32-04', nama:'Air-Conditioning System Diagnosis', kredit:2},
+        {kod:'STAS03-32-05', nama:'Hybrid and Electrical Vehicle*', kredit:2},
+        {kod:'CNC302', nama:'NSC Core Ability Level 3', kredit:2},
+        {kod:'GTE051', nama:'Technical English', kredit:1},
+      ]},
+      {sem:4, kredit_min:13, modules:[
+        {kod:'STAS03-43-01', nama:'Workshop Administration & Supervision', kredit:3},
+        {kod:'STAS03-42-02', nama:'Engine Management System', kredit:2},
+        {kod:'STAS03-42-03', nama:'Supplementary Restraint System (SRS)', kredit:2},
+        {kod:'STAS03-42-04', nama:'Anti Lock Braking System (ABS)', kredit:2},
+        {kod:'STAS03-41-05', nama:'Electric Power Steering System (EPS)', kredit:1},
+        {kod:'STAS03-42-06', nama:'Turbocharger and Supercharger', kredit:2},
+        {kod:'GWR061', nama:'Workers Right Education', kredit:1},
+      ]},
+      {sem:5, kredit_min:6, modules:[
+        {kod:'CIT306', nama:'Industrial Training', kredit:6},
+      ]},
+    ]
+  },
+  dtas: {
+    key:'dtas',
+    code:'DTAS34',
+    name:'Diploma Teknologi Automotif Servis',
+    shortLabel:'Diploma',
+    totalKredit:33,
+    gradeTable: GRADE_TABLE_KEMAHIRAN,
+    curriculum:[
+      {sem:1, kredit_min:14, modules:[
+        {kod:'DTAS34-12-01', nama:'Automotive Workshop Rules & Regulation', kredit:2},
+        {kod:'DTAS34-13-02', nama:'Quality Management', kredit:3},
+        {kod:'DTAS34-13-03', nama:'Marketing Strategy', kredit:3},
+        {kod:'DTAS34-12-04', nama:'Autotronics*', kredit:2},
+        {kod:'CNC402', nama:'NSC Core Ability Level 4', kredit:2},
+        {kod:'GEE071', nama:'eCommerce Entrepreneurship', kredit:1},
+        {kod:'CFP401', nama:'Final Project 1', kredit:1},
+        {kod:'GCC150', nama:'Co-Curriculum 2', kredit:0, hw:true},
+      ]},
+      {sem:2, kredit_min:11, modules:[
+        {kod:'DTAS34-23-01', nama:'Human Resource Management', kredit:3},
+        {kod:'DTAS34-22-02', nama:'Inventory Management', kredit:2},
+        {kod:'DTAS34-22-03', nama:'Workshop Management', kredit:2},
+        {kod:'GSS081', nama:'Social Security & Workers Right', kredit:1},
+        {kod:'CFP403', nama:'Final Project 2', kredit:3},
+      ]},
+      {sem:3, kredit_min:8, modules:[
+        {kod:'CIT408', nama:'Industrial Training', kredit:8},
+      ]},
+    ]
+  },
+  f01: {
+    key:'f01',
+    code:'F01',
+    name:'Sijil Teknologi Komputer (Sistem)',
+    shortLabel:'Sijil',
+    totalKredit:64,
+    gradeTable: GRADE_TABLE_KOMPUTER,
+    curriculum:[
+      {sem:1, kredit_min:21, modules:[
+        {kod:'F01-31-11', nama:'Office Application', kredit:3},
+        {kod:'F01-31-12', nama:'Basic Electronic', kredit:3},
+        {kod:'F01-31-13', nama:'Computer Assembly', kredit:3},
+        {kod:'F01-41-14', nama:'Computer Software Installation', kredit:4},
+        {kod:'F02-41-12', nama:'Network Fundamental', kredit:4},
+        {kod:'MT1121', nama:'Mathematics 1', kredit:1},
+        {kod:'PH1081', nama:'Physics 1', kredit:1},
+        {kod:'PI1031/PM1041', nama:'Islamic Studies 1 / Morale Studies 1', kredit:1},
+        {kod:'TE1091', nama:'Technical English 1', kredit:1},
+        {kod:'KK1071', nama:'Co-Curriculum 1', kredit:0, hw:true},
+      ]},
+      {sem:2, kredit_min:20, modules:[
+        {kod:'F01-42-11', nama:'Computer Maintenance', kredit:4},
+        {kod:'F01-32-12', nama:'Computer Troubleshooting', kredit:3},
+        {kod:'F01-42-13', nama:'Web Development', kredit:4},
+        {kod:'F02-41-13', nama:'Network Structured Cabling', kredit:4},
+        {kod:'MT2121', nama:'Mathematics 2', kredit:1},
+        {kod:'PH2081', nama:'Physic 2', kredit:1},
+        {kod:'TE2091', nama:'Technical English 2', kredit:1},
+        {kod:'PI2031/PM2041', nama:'Islamic Studies 2 / Morale Studies 2', kredit:1},
+        {kod:'ENT4131', nama:'eEntrepreneurship', kredit:1},
+        {kod:'KK2071', nama:'Co-Curriculum 2', kredit:0, hw:true},
+      ]},
+      {sem:3, kredit_min:20, modules:[
+        {kod:'F02-42-11', nama:'Server Essential', kredit:4},
+        {kod:'F01-33-11', nama:'Server Maintenance', kredit:3},
+        {kod:'F01-43-12', nama:'Mobile Device Configuration', kredit:4},
+        {kod:'F01-33-13', nama:'Organisational Management', kredit:3},
+        {kod:'F02-32-14', nama:'Computer and Network Security', kredit:3},
+        {kod:'MT3121', nama:'Mathematics 3', kredit:1},
+        {kod:'ES3111', nama:'Engineering Science', kredit:1},
+        {kod:'HAK4141', nama:'Hak Pekerja', kredit:0, hw:true},
+        {kod:'PI3031/PM3041', nama:'Islamic Studies 3 / Morale Studies 3', kredit:1},
+      ]},
+      {sem:4, kredit_min:3, modules:[
+        {kod:'LI4013', nama:'Industrial Training', kredit:3},
+      ]},
+    ]
+  },
+  g01: {
+    key:'g01',
+    code:'G01',
+    name:'Diploma Teknologi Komputer (Sistem)',
+    shortLabel:'Diploma',
+    totalKredit:39,
+    gradeTable: GRADE_TABLE_KOMPUTER,
+    curriculum:[
+      {sem:1, kredit_min:19, modules:[
+        {kod:'G02-25-12', nama:'Computer System and Network Procurement', kredit:2},
+        {kod:'G01-34-21', nama:'ICT Maintenance Management', kredit:3},
+        {kod:'G01-34-22', nama:'Network Installation Management', kredit:3},
+        {kod:'G01-34-23', nama:'Network Operating System Management', kredit:3},
+        {kod:'G01-44-24', nama:'Unix Operating System Administration', kredit:4},
+        {kod:'G01-34-25', nama:'Visual Programming', kredit:3},
+        {kod:'PTA4011', nama:'Final Year Project 1', kredit:1},
+      ]},
+      {sem:2, kredit_min:14, modules:[
+        {kod:'G01-45-21', nama:'Network Infrastructure Management', kredit:4},
+        {kod:'G01-35-22', nama:'Computer System Security', kredit:3},
+        {kod:'ENT4131', nama:'eEntrepreneurship', kredit:1},
+        {kod:'HAK5141', nama:'Hak Pekerja', kredit:1},
+        {kod:'PTA5025', nama:'Final Year Project 2', kredit:5},
+      ]},
+      {sem:3, kredit_min:6, modules:[
+        {kod:'LI6026', nama:'Industrial Training', kredit:6},
+      ]},
+    ]
+  }
+};
+
+/* ================= STATE ================= */
+/* state[programKey][kod] = {markah:number|null, hwStatus:string} */
+const state = {};
+Object.values(PROGRAMS).forEach(p=>{
+  state[p.key] = {};
+  p.curriculum.forEach(sd=>sd.modules.forEach(m=>{ state[p.key][m.kod] = {markah:null, hwStatus:''}; }));
+});
+
+let activeProgram = 'sijil';
+let activeTab = 'ringkasan';
+
+/* ================= HELPERS ================= */
+function currentProgram(){ return PROGRAMS[activeProgram]; }
+function curState(){ return state[activeProgram]; }
+function findModule(kod){
+  for(const sd of currentProgram().curriculum){ const f = sd.modules.find(x=>x.kod===kod); if(f) return f; }
+  return null;
+}
+function gradeFor(markah, table){
+  if(markah===null||markah===undefined||isNaN(markah)) return null;
+  const t = table || currentProgram().gradeTable;
+  for(const g of t){ if(markah>=g.min && markah<=g.max) return g; }
+  return null;
+}
+function fmt(n,d=2){ return (isFinite(n)?n:0).toFixed(d); }
+
+function semesterStats(sem){
+  const semData = currentProgram().curriculum.find(s=>s.sem===sem);
+  let sumKredit=0, sumMata=0, filled=0, total=0;
+  semData.modules.forEach(m=>{
+    if(m.hw) return;
+    total++;
+    const v = curState()[m.kod].markah;
+    if(v!==null && v!==undefined && !isNaN(v)){
+      filled++;
+      const g = gradeFor(v);
+      if(g){ sumKredit += m.kredit; sumMata += m.kredit*g.nilai; }
+    }
+  });
+  return {sumKredit,sumMata,png: sumKredit? sumMata/sumKredit : null, filled, total};
+}
+
+function cumulativeStats(){
+  let sumKredit=0, sumMata=0, kreditLulus=0;
+  const failLabel = currentProgram().gradeTable[currentProgram().gradeTable.length-1].tahap;
+  currentProgram().curriculum.forEach(sd=>sd.modules.forEach(m=>{
+    if(m.hw) return;
+    const v = curState()[m.kod].markah;
+    if(v!==null && v!==undefined && !isNaN(v)){
+      const g = gradeFor(v);
+      if(g){
+        sumKredit+=m.kredit; sumMata+=m.kredit*g.nilai;
+        if(g.tahap!==failLabel) kreditLulus += m.kredit;
+      }
+    }
+  }));
+  return {sumKredit,sumMata,pngk: sumKredit? sumMata/sumKredit : null, kreditLulus};
+}
+
+/* PNGK computed using only semesters up to (and including) a given semester number —
+   needed because academic status at semester s must be judged on that semester's own
+   cumulative standing, not the grand total across every semester ever entered. */
+function cumulativeThroughSemester(semNumber){
+  let sumKredit=0, sumMata=0;
+  currentProgram().curriculum.forEach(sd=>{
+    if(sd.sem > semNumber) return;
+    sd.modules.forEach(m=>{
+      if(m.hw) return;
+      const v = curState()[m.kod].markah;
+      if(v!==null && v!==undefined && !isNaN(v)){
+        const g = gradeFor(v);
+        if(g){ sumKredit+=m.kredit; sumMata+=m.kredit*g.nilai; }
+      }
+    });
+  });
+  return {sumKredit, sumMata, pngk: sumKredit? sumMata/sumKredit : null};
+}
+
+function failedModulesInSemester(semNumber){
+  const table = currentProgram().gradeTable;
+  const failLabel = table[table.length-1].tahap;
+  const sd = currentProgram().curriculum.find(x=>x.sem===semNumber);
+  const list = [];
+  sd.modules.forEach(m=>{
+    if(m.hw) return;
+    const v = curState()[m.kod].markah;
+    if(v!==null && v!==undefined && !isNaN(v)){
+      const g = gradeFor(v);
+      if(g && g.tahap===failLabel) list.push(m);
+    }
+  });
+  return list;
+}
+
+/* ================= STATUS AKADEMIK (per semester) =================
+   Group "kemahiran" (SWKA03 / DWKA34 / STAS03 / DTAS34) — 4 status: LULUS,
+   LULUS BERSYARAT, DALAM PERHATIAN, GAGAL — per the official criteria table.
+   Group "komputer" (F01 / G01) — 3 status: LULUS, DALAM PERHATIAN, GAGAL —
+   with its own separate criteria table (uses failed-credit thresholds instead
+   of a conditional-pass category). */
+const STATUS_CLS = {
+  'LULUS':'st-lulus',
+  'LULUS BERSYARAT':'st-bersyarat',
+  'DALAM PERHATIAN':'st-dap',
+  'GAGAL':'st-gagal',
+};
+
+/* Verbatim criteria text (for the reference panel) — kept separate from the
+   computeSemesterStatuses() logic above so the displayed rules always match
+   exactly what the institution's official table says. */
+const STATUS_CRITERIA_KEMAHIRAN = [
+  {status:'LULUS', cls:'st-lulus', kriteria:[
+    'PNGK ≥ 2.00',
+    'PNG di antara 1.67 hingga 1.99 dan PNGK ≥ 2.00 pada mana-mana semester',
+  ], implikasi:[
+    'Layak menyambung ke semester berikutnya.',
+    'Memenuhi salah satu syarat penganugerahan sijil.',
+  ]},
+  {status:'LULUS BERSYARAT', cls:'st-bersyarat', kriteria:[
+    'PNGK ≥ 2.00',
+    'Gagal mana-mana modul',
+  ], implikasi:[
+    'Layak menyambung ke semester berikutnya.',
+    'Mengulang modul atau mengulang PA.',
+  ]},
+  {status:'DALAM PERHATIAN', cls:'st-dap', kriteria:[
+    'PNGK di antara 1.67 hingga 1.99 pada mana-mana semester kecuali semester akhir',
+    'PNG < 1.67 dan PNGK ≥ 2.00 pada mana-mana semester kecuali semester 1',
+  ], implikasi:[
+    'Layak untuk menyambung ke semester berikutnya.',
+    'Mengulang modul yang gagal pada semester berikutnya.',
+    'Diberhentikan sekiranya mendapat status DALAM PERHATIAN sebanyak 2 kali.',
+  ]},
+  {status:'GAGAL', cls:'st-gagal', kriteria:[
+    'PNG dan PNGK < 1.67 pada semester satu.',
+    'PNGK < 1.67 pada mana-mana semester kecuali semester 1.',
+    'PNGK < 2.0 semasa semester akhir.',
+    'Mendapat status DALAM PERHATIAN sebanyak dua kali.',
+  ], implikasi:[
+    'Diberhentikan pengajian.',
+    'Tidak layak mengulang modul dan meneruskan pengajian ke semester berikutnya.',
+  ]},
+];
+
+const STATUS_CRITERIA_KOMPUTER = [
+  {status:'LULUS', cls:'st-lulus', kriteria:[
+    'PNGK ≥ 2.0',
+  ], implikasi:[
+    'Layak untuk menyambung ke semester berikutnya.',
+    'Memenuhi salah satu syarat penganugerahan sijil.',
+  ]},
+  {status:'DALAM PERHATIAN', cls:'st-dap', kriteria:[
+    'PNGK antara 1.67 hingga 1.99 pada mana-mana semester kecuali semester akhir',
+    'Gagal tidak melebihi 5 unit kredit pada mana-mana semester',
+  ], implikasi:[
+    'Layak untuk menyambung ke semester berikutnya.',
+    'Mengulang subjek yang gagal pada semester berikutnya.',
+    'Disingkirkan sekiranya mendapat status dalam perhatian sebanyak 2 kali.',
+  ]},
+  {status:'GAGAL', cls:'st-gagal', kriteria:[
+    'PNGK kurang daripada 1.67 pada mana-mana semester.',
+    'Mempunyai PNGK di antara 1.67 hingga 1.99 dan gagal melebihi 5 unit kredit pada mana-mana semester.',
+    'PNGK kurang daripada 2.0 semasa semester akhir.',
+  ], implikasi:[
+    'Diberhentikan pengajian.',
+    'Tidak layak mengulang modul dan meneruskan pengajian ke semester berikutnya.',
+  ]},
+];
+
+function computeSemesterStatuses(){
+  const p = currentProgram();
+  const isKomputer = p.gradeTable === GRADE_TABLE_KOMPUTER;
+  const finalSem = p.curriculum[p.curriculum.length-1].sem;
+  let dapCount = 0;
+  const results = [];
+
+  p.curriculum.forEach(sd=>{
+    const s = sd.sem;
+    const st = semesterStats(s);
+    if(st.total===0 || st.filled < st.total){
+      results.push({sem:s, complete:false, status:null});
+      return;
+    }
+    const cum = cumulativeThroughSemester(s);
+    const failList = failedModulesInSemester(s);
+    const failKredit = failList.reduce((a,m)=>a+m.kredit,0);
+    const pngk = cum.pngk;
+    const png = st.png;
+    const isFinal = s===finalSem;
+    const isSem1 = s===1;
+    let status, terminatedByRepeat = false;
+
+    if(isKomputer){
+      if(pngk<1.67) status='GAGAL';
+      else if(pngk<=1.99 && failKredit>5) status='GAGAL';
+      else if(isFinal && pngk<2.00) status='GAGAL';
+      else if(!isFinal && pngk<=1.99) status='DALAM PERHATIAN';
+      else if(failKredit>0 && failKredit<=5) status='DALAM PERHATIAN';
+      else if(pngk>=2.00) status='LULUS';
+      else status='LULUS';
+    } else {
+      if(isSem1 && png<1.67 && pngk<1.67) status='GAGAL';
+      else if(!isSem1 && pngk<1.67) status='GAGAL';
+      else if(isFinal && pngk<2.00) status='GAGAL';
+      else if(!isFinal && pngk>=1.67 && pngk<=1.99) status='DALAM PERHATIAN';
+      else if(!isSem1 && png<1.67 && pngk>=2.00) status='DALAM PERHATIAN';
+      else if(pngk>=2.00 && failList.length>0) status='LULUS BERSYARAT';
+      else if(pngk>=2.00) status='LULUS';
+      else status='LULUS';
+    }
+
+    if(status==='DALAM PERHATIAN'){
+      dapCount++;
+      if(dapCount>=2){ status='GAGAL'; terminatedByRepeat=true; }
+    }
+
+    results.push({
+      sem:s, complete:true, status, cls:STATUS_CLS[status]||'st-gagal',
+      png, pngk, failCount:failList.length, failKredit, dapCount, terminatedByRepeat, isFinal, isSem1
+    });
+  });
+
+  return results;
+}
+
+function statusNote(r, isKomputer){
+  if(!r || !r.complete) return 'Lengkapkan semua markah semester ini untuk kira status.';
+  if(r.terminatedByRepeat) return 'Diberhentikan pengajian — status Dalam Perhatian buat kali ke-2.';
+  if(r.status==='GAGAL'){
+    if(r.isFinal) return 'PNGK di bawah 2.00 pada semester akhir — diberhentikan pengajian.';
+    if(r.isSem1) return 'PNG dan PNGK di bawah 1.67 pada semester 1 — diberhentikan pengajian.';
+    return 'PNGK di bawah 1.67 — diberhentikan pengajian.';
+  }
+  if(r.status==='DALAM PERHATIAN') return `Layak menyambung, tetapi perlu mengulang ${r.failCount} modul gagal (${fmt(r.failKredit,0)} kredit). Status ke-${r.dapCount} — diberhentikan jika berulang.`;
+  if(r.status==='LULUS BERSYARAT') return `Layak menyambung — perlu mengulang ${r.failCount} modul yang gagal.`;
+  return 'Layak menyambung ke semester berikutnya.';
+}
+
+function tahapForPNGK(p, table){
+  const t = table || currentProgram().gradeTable;
+  if(p===null) return {label:'—',cls:'g-empty'};
+  // grade tables are ordered from highest nilai to lowest — walk down and
+  // return the status of the first grade whose nilai the PNGK still clears
+  for(const g of t){ if(p>=g.nilai) return {label:g.tahap, cls:g.cls}; }
+  const last = t[t.length-1];
+  return {label:last.tahap, cls:last.cls};
+}
+
+/* ================= RENDER: PROGRAM SELECTOR ================= */
+function buildProgramSelector(){
+  const el = document.getElementById('programSelect');
+  el.innerHTML = '';
+  Object.values(PROGRAMS).forEach(p=>{
+    const btn = document.createElement('button');
+    btn.className = 'program-btn' + (activeProgram===p.key?' active':'');
+    btn.innerHTML = `
+      <span class="p-check">✓</span>
+      <div class="p-eyebrow">${p.shortLabel} · ${p.code}</div>
+      <div class="p-name">${p.name}</div>
+      <div class="p-meta">${p.curriculum.length} semester · ${p.totalKredit} kredit keseluruhan</div>
+    `;
+    btn.onclick = ()=>{
+      if(activeProgram===p.key) return;
+      activeProgram = p.key;
+      activeTab = 'ringkasan';
+      updateCourseTag();
+      renderAll();
+    };
+    el.appendChild(btn);
+  });
+}
+function updateCourseTag(){
+  const p = currentProgram();
+  document.getElementById('courseTagCode').textContent = p.code;
+  document.getElementById('courseTagName').textContent = p.name.toUpperCase();
+  document.getElementById('courseTagKredit').textContent = p.totalKredit;
+}
+
+/* ================= RENDER: TABS ================= */
+const tabBar = document.getElementById('tabBar');
+const panelsEl = document.getElementById('panels');
+
+function buildTabs(){
+  tabBar.innerHTML = '';
+  const ringkasanBtn = document.createElement('button');
+  ringkasanBtn.className = 'tab-btn' + (activeTab==='ringkasan'?' active':'');
+  ringkasanBtn.innerHTML = `Ringkasan / Transkrip`;
+  ringkasanBtn.onclick = ()=>{ activeTab='ringkasan'; renderAll(); };
+  tabBar.appendChild(ringkasanBtn);
+
+  currentProgram().curriculum.forEach(sd=>{
+    const st = semesterStats(sd.sem);
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (activeTab===sd.sem?' active':'');
+    const done = st.filled===st.total;
+    btn.innerHTML = `Semester ${sd.sem} <span class="tab-badge ${done?'done':''}" id="tabbadge-${sd.sem}">${st.filled}/${st.total}</span>`;
+    btn.onclick = ()=>{ activeTab=sd.sem; renderAll(); };
+    tabBar.appendChild(btn);
+  });
+}
+
+/* ================= RENDER: SEMESTER PANEL ================= */
+function renderSemesterPanel(sd){
+  const st = semesterStats(sd.sem);
+  const cum = cumulativeStats();
+  const th = tahapForPNGK(cum.pngk);
+  const isKomputer = currentProgram().gradeTable === GRADE_TABLE_KOMPUTER;
+  const statuses = computeSemesterStatuses();
+  const myStatus = statuses.find(r=>r.sem===sd.sem);
+  const statusCls = myStatus && myStatus.complete ? (STATUS_CLS[myStatus.status]||'st-gagal') : 'st-none';
+  const statusLabel = myStatus && myStatus.complete ? myStatus.status : 'Belum Lengkap';
+  const wrap = document.createElement('div');
+  wrap.className = 'panel active';
+
+  wrap.innerHTML = `
+    <div class="sem-head">
+      <h2>Semester <b>${sd.sem}</b> — Struktur Kurikulum (${currentProgram().code})</h2>
+      <div class="sem-min">Kredit Minimum Semester: <b style="color:var(--text)">${sd.kredit_min}</b></div>
+    </div>
+    <div class="pngk-banner">
+      <div>
+        <div class="lbl">PNGK Kumulatif Semasa — ${currentProgram().name}</div>
+        <div class="val" id="pngkLive">${cum.pngk!==null?fmt(cum.pngk):'0.00'}</div>
+      </div>
+      <div class="right">
+        <span class="gauge-tahap ${th.cls}" id="pngkTahapLive" style="border:1px solid currentColor;padding:5px 14px;border-radius:20px;font-family:var(--mono);font-size:12px;">${th.label}</span>
+        <div class="sub" id="pngkKreditLive">${fmt(cum.sumKredit,0)} kredit bergred diambil setakat ini</div>
+      </div>
+    </div>
+    <div class="status-banner">
+      <div>
+        <div class="lbl">Status Akademik Semester ${sd.sem}</div>
+        <span class="status-badge ${statusCls}" id="statusBadgeLive">${statusLabel}</span>
+      </div>
+      <div class="note" id="statusNoteLive">${statusNote(myStatus, isKomputer)}</div>
+    </div>
+    <div class="sum-strip">
+      <div class="sum-card"><div class="lbl">Kredit Diambil</div><div class="val" id="sumkredit-${sd.sem}">${fmt(st.sumKredit,0)}</div><div class="sub" id="subkredit-${sd.sem}">daripada ${sd.kredit_min} kredit</div></div>
+      <div class="sum-card"><div class="lbl">Jumlah Mata</div><div class="val" id="summata-${sd.sem}">${fmt(st.sumMata)}</div><div class="sub">Σ (kredit × nilai gred)</div></div>
+      <div class="sum-card"><div class="lbl">PNG Semester ${sd.sem}</div><div class="val accent" id="sumpng-${sd.sem}">${st.png!==null?fmt(st.png):'—'}</div><div class="sub" id="subfilled-${sd.sem}">${st.filled}/${st.total} modul lengkap</div></div>
+      <div class="sum-card"><div class="lbl">Tahap Semester</div><div class="val" id="sumtahap-${sd.sem}" style="font-size:15px;">${st.png!==null? tahapForPNGK(st.png).label : 'Belum Cukup Data'}</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:16%">Kod Modul</th>
+          <th>Struktur Kurikulum</th>
+          <th style="width:8%">Kredit</th>
+          <th style="width:9%">Markah</th>
+          <th style="width:9%">Gred</th>
+          <th style="width:9%">Nilai Kredit</th>
+          <th style="width:9%">Mata</th>
+          <th style="width:16%">Tahap Keterampilan</th>
+        </tr></thead>
+        <tbody id="tbody-${sd.sem}"></tbody>
+        <tfoot><tr>
+          <td colspan="2" class="jumlah-label">Jumlah Keseluruhan</td>
+          <td class="jumlah-val">${sd.modules.reduce((a,m)=>a+m.kredit,0)}</td>
+          <td colspan="5"></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  `;
+
+  const tbody = wrap.querySelector(`#tbody-${sd.sem}`);
+  sd.modules.forEach(m=>{
+    const tr = document.createElement('tr');
+    if(m.hw){
+      const hwStat = curState()[m.kod].hwStatus;
+      tr.innerHTML = `
+        <td class="kod">${m.kod}</td>
+        <td class="nama">${m.nama}</td>
+        <td class="kredit-cell">HW*</td>
+        <td colspan="2">
+          <select class="hw-select" data-kod="${m.kod}">
+            <option value="">— Pilih Status —</option>
+            <option value="lulus" ${hwStat==='lulus'?'selected':''}>LULUS</option>
+            <option value="gagal" ${hwStat==='gagal'?'selected':''}>GAGAL</option>
+          </select>
+        </td>
+        <td class="mata-cell">—</td>
+        <td class="mata-cell">—</td>
+        <td><span class="tahap-txt">Tiada kredit GPA (Hours Worked)</span></td>
+      `;
+      tbody.appendChild(tr);
+      tr.querySelector('select').addEventListener('change', e=>{
+        curState()[m.kod].hwStatus = e.target.value; renderAll();
+      });
+      return;
+    }
+    const v = curState()[m.kod].markah;
+    const g = gradeFor(v);
+    tr.innerHTML = `
+      <td class="kod">${m.kod}</td>
+      <td class="nama">${m.nama}</td>
+      <td class="kredit-cell">${m.kredit}</td>
+      <td><input type="text" inputmode="decimal" placeholder="0-100" class="markah-input" data-kod="${m.kod}" value="${v!==null?v:''}"></td>
+      <td id="gredcell-${m.kod}">${g? `<span class="gred-pill ${g.cls}">${g.gred}</span>` : `<span class="gred-pill g-empty">–</span>`}</td>
+      <td class="mata-cell" id="nilaicell-${m.kod}">${g? fmt(g.nilai): '—'}</td>
+      <td class="mata-cell" id="matacell-${m.kod}">${g? fmt(g.nilai*m.kredit): '—'}</td>
+      <td id="tahapcell-${m.kod}"><span class="tahap-txt" style="${g?`color:var(--text)`:''}">${g? g.tahap : '—'}</span></td>
+    `;
+    tbody.appendChild(tr);
+    const input = tr.querySelector('input');
+    input.addEventListener('input', e=>{
+      let val = e.target.value.replace(',', '.'); // tolerate comma as decimal separator
+      if(val !== '' && !/^\d{0,3}(\.\d{0,2})?$/.test(val)){
+        e.target.value = val = val.slice(0, -1); // reject the last keystroke, keep previous valid text
+      }
+      if(val===''){
+        curState()[m.kod].markah = null;
+        input.classList.remove('invalid');
+      } else if(val==='.'){
+        // mid-typing — not a full number yet
+      } else {
+        let num = parseFloat(val);
+        if(isNaN(num)){ input.classList.add('invalid'); return; }
+        if(num>100){ num=100; e.target.value='100'; }
+        curState()[m.kod].markah = num;
+        input.classList.remove('invalid');
+      }
+      updateRowAndSummary(sd.sem, m.kod);
+    });
+    input.addEventListener('blur', e=>{
+      const v2 = curState()[m.kod].markah;
+      if(v2===null){ e.target.value=''; return; }
+      let num = Math.round(v2*100)/100;
+      if(num>100) num = 100;
+      if(num<0) num = 0;
+      curState()[m.kod].markah = num;
+      e.target.value = num.toFixed(2);
+      updateRowAndSummary(sd.sem, m.kod);
+    });
+  });
+
+  return wrap;
+}
+
+/* Updates only the cells that depend on a single module's markah — the <input>
+   element itself is never touched, so it never loses focus while the user types. */
+function updateRowAndSummary(sem, kod){
+  const m = findModule(kod);
+  if(!m) return;
+  const v = curState()[kod].markah;
+  const g = gradeFor(v);
+
+  const gredCell = document.getElementById(`gredcell-${kod}`);
+  const nilaiCell = document.getElementById(`nilaicell-${kod}`);
+  const mataCell = document.getElementById(`matacell-${kod}`);
+  const tahapCell = document.getElementById(`tahapcell-${kod}`);
+  if(gredCell) gredCell.innerHTML = g? `<span class="gred-pill ${g.cls}">${g.gred}</span>` : `<span class="gred-pill g-empty">–</span>`;
+  if(nilaiCell) nilaiCell.textContent = g? fmt(g.nilai) : '—';
+  if(mataCell) mataCell.textContent = g? fmt(g.nilai*m.kredit) : '—';
+  if(tahapCell) tahapCell.innerHTML = g? `<span class="tahap-txt" style="color:var(--text)">${g.tahap}</span>` : `<span class="tahap-txt">—</span>`;
+
+  const st = semesterStats(sem);
+  const elKredit = document.getElementById(`sumkredit-${sem}`);
+  const elMata = document.getElementById(`summata-${sem}`);
+  const elPng = document.getElementById(`sumpng-${sem}`);
+  const elTahap = document.getElementById(`sumtahap-${sem}`);
+  const elSubFilled = document.getElementById(`subfilled-${sem}`);
+  if(elKredit) elKredit.textContent = fmt(st.sumKredit,0);
+  if(elMata) elMata.textContent = fmt(st.sumMata);
+  if(elPng) elPng.textContent = st.png!==null? fmt(st.png) : '—';
+  if(elTahap) elTahap.textContent = st.png!==null? tahapForPNGK(st.png).label : 'Belum Cukup Data';
+  if(elSubFilled) elSubFilled.textContent = `${st.filled}/${st.total} modul lengkap`;
+
+  const badge = document.getElementById(`tabbadge-${sem}`);
+  if(badge){
+    badge.textContent = `${st.filled}/${st.total}`;
+    badge.classList.toggle('done', st.filled===st.total);
+  }
+
+  const cum = cumulativeStats();
+  const th = tahapForPNGK(cum.pngk);
+  const pngkLive = document.getElementById('pngkLive');
+  const pngkTahapLive = document.getElementById('pngkTahapLive');
+  const pngkKreditLive = document.getElementById('pngkKreditLive');
+  if(pngkLive) pngkLive.textContent = cum.pngk!==null? fmt(cum.pngk) : '0.00';
+  if(pngkTahapLive){
+    pngkTahapLive.textContent = th.label;
+    pngkTahapLive.className = `gauge-tahap ${th.cls}`;
+    pngkTahapLive.style.cssText = 'border:1px solid currentColor;padding:5px 14px;border-radius:20px;font-family:var(--mono);font-size:12px;';
+  }
+  if(pngkKreditLive) pngkKreditLive.textContent = `${fmt(cum.sumKredit,0)} kredit bergred diambil setakat ini`;
+
+  // status akademik banner is derived from the full sequence of semesters
+  // (Dalam Perhatian count is cumulative), so recompute the whole chain
+  const statuses = computeSemesterStatuses();
+  const myStatus = statuses.find(r=>r.sem===sem);
+  const statusBadge = document.getElementById('statusBadgeLive');
+  const statusNoteEl = document.getElementById('statusNoteLive');
+  const isKomputer = currentProgram().gradeTable === GRADE_TABLE_KOMPUTER;
+  if(statusBadge){
+    const cls = myStatus && myStatus.complete ? (STATUS_CLS[myStatus.status]||'st-gagal') : 'st-none';
+    statusBadge.className = `status-badge ${cls}`;
+    statusBadge.textContent = myStatus && myStatus.complete ? myStatus.status : 'Belum Lengkap';
+  }
+  if(statusNoteEl) statusNoteEl.textContent = statusNote(myStatus, isKomputer);
+}
+
+/* ================= RENDER: DASHBOARD ================= */
+function pngkGaugeSVG(pngk, table){
+  const t = table || currentProgram().gradeTable;
+  const val = pngk===null?0:pngk;
+  const pct = Math.max(0,Math.min(1,val/4));
+  const cx=110, cy=105, r=82;
+  const a = Math.PI + pct*Math.PI;
+  const ex = cx + (r-14)*Math.cos(a);
+  const ey = cy + (r-14)*Math.sin(a);
+  const colorForCls = {'g-belum':'#e0393e','g-terampil':'#e08a1e','g-baik':'#0f9d58','g-cemerlang':'#0091ea'};
+  // derive zone boundaries from the grade table's own status groups (lowest nilai per status)
+  const groupsDesc = [];
+  t.forEach(g=>{
+    const last = groupsDesc[groupsDesc.length-1];
+    if(last && last.cls===g.cls){ last.minNilai = Math.min(last.minNilai, g.nilai); }
+    else { groupsDesc.push({cls:g.cls, minNilai:g.nilai}); }
+  });
+  const groupsAsc = [...groupsDesc].sort((a,b)=>a.minNilai-b.minNilai);
+  const zones = groupsAsc.map((g,i)=>({
+    from: g.minNilai/4,
+    to: (i+1<groupsAsc.length)? groupsAsc[i+1].minNilai/4 : 1,
+    color: colorForCls[g.cls] || '#9aa1ad'
+  }));
+  function arcPath(f1,f2){
+    const a1 = Math.PI + f1*Math.PI, a2 = Math.PI + f2*Math.PI;
+    const x1 = cx + r*Math.cos(a1), y1 = cy + r*Math.sin(a1);
+    const x2 = cx + r*Math.cos(a2), y2 = cy + r*Math.sin(a2);
+    return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
+  }
+  let zonesSvg = zones.map(z=>`<path d="${arcPath(z.from,z.to)}" stroke="${z.color}" stroke-width="12" fill="none" opacity="0.9" stroke-linecap="butt"/>`).join('');
+  return `
+  <svg viewBox="0 0 220 130" width="220" height="130">
+    ${zonesSvg}
+    <line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#1c2230" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="#1c2230"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="none" stroke="#ff6b35" stroke-width="1.5"/>
+    <text x="${cx-r-2}" y="${cy+16}" fill="#9aa1ad" font-size="9" font-family="JetBrains Mono">0.00</text>
+    <text x="${cx+r-16}" y="${cy+16}" fill="#9aa1ad" font-size="9" font-family="JetBrains Mono">4.00</text>
+  </svg>`;
+}
+
+function renderDashboard(){
+  const cum = cumulativeStats();
+  const th = tahapForPNGK(cum.pngk);
+  const creditPct = Math.min(100, (cum.kreditLulus/currentProgram().totalKredit)*100);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'panel active';
+  wrap.innerHTML = `
+    <div class="dash-top">
+      <div class="gauge-card">
+        <div class="lbl">PNGK Semasa — ${currentProgram().name}</div>
+        ${pngkGaugeSVG(cum.pngk)}
+        <div class="gauge-num">${cum.pngk!==null? fmt(cum.pngk): '0.00'}</div>
+        <div class="gauge-tahap ${th.cls}" style="border:1px solid currentColor;">${th.label}</div>
+      </div>
+      <div class="credit-progress-card">
+        <div class="lbl">Kemajuan Kredit Kelulusan (Weld Seam Progress)</div>
+        <div class="weld-track"><div class="weld-fill" style="width:${creditPct}%"></div></div>
+        <div class="weld-caption"><span><b>${fmt(cum.kreditLulus,0)}</b> kredit lulus</span><span>Sasaran: <b>${currentProgram().totalKredit}</b> kredit</span></div>
+        <div class="sem-mini-row">
+          ${currentProgram().curriculum.map(sd=>{
+            const s = semesterStats(sd.sem);
+            const isEmpty = s.filled===0;
+            return `<div class="sem-mini ${isEmpty?'empty':''}">
+              <div class="n">SEM ${sd.sem}</div>
+              <div class="p">${s.png!==null? fmt(s.png): '–'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="transkrip-title">Status Akademik Mengikut Semester — ${currentProgram().name}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:10%">Semester</th>
+          <th style="width:12%">PNG</th>
+          <th style="width:12%">PNGK</th>
+          <th style="width:20%">Status</th>
+          <th>Nota</th>
+        </tr></thead>
+        <tbody>
+        ${(()=>{
+          const statuses = computeSemesterStatuses();
+          const isKomputer = currentProgram().gradeTable === GRADE_TABLE_KOMPUTER;
+          return statuses.map(r=>{
+            const cls = r.complete ? (STATUS_CLS[r.status]||'st-gagal') : 'st-none';
+            const label = r.complete ? r.status : 'Belum Lengkap';
+            return `<tr>
+              <td class="kredit-cell">Semester ${r.sem}</td>
+              <td class="kredit-cell">${r.complete && r.png!==null? fmt(r.png): '—'}</td>
+              <td class="kredit-cell">${r.complete && r.pngk!==null? fmt(r.pngk): '—'}</td>
+              <td><span class="status-badge ${cls}">${label}</span></td>
+              <td class="tahap-txt">${statusNote(r, isKomputer)}</td>
+            </tr>`;
+          }).join('');
+        })()}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="transkrip-title">Transkrip Ringkas — ${currentProgram().name} (${currentProgram().code})</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:8%">Sem.</th><th>Modul</th><th style="width:8%">Kredit</th>
+          <th style="width:9%">Markah</th><th style="width:9%">Gred</th><th style="width:10%">Nilai</th>
+          <th style="width:9%">Mata</th><th style="width:17%">Tahap</th>
+        </tr></thead>
+        <tbody>
+        ${currentProgram().curriculum.map(sd=>sd.modules.map(m=>{
+          if(m.hw){
+            const st = curState()[m.kod].hwStatus;
+            return `<tr>
+              <td class="kredit-cell">${sd.sem}</td><td class="nama">${m.nama}</td><td class="kredit-cell">HW</td>
+              <td colspan="2" class="tahap-txt" style="${st==='lulus'?'color:var(--good)':st==='gagal'?'color:var(--bad)':''}">${st==='lulus'?'LULUS':st==='gagal'?'GAGAL':'—'}</td>
+              <td class="mata-cell">—</td><td class="mata-cell">—</td><td class="tahap-txt">Tiada kredit GPA</td>
+            </tr>`;
+          }
+          const v = curState()[m.kod].markah; const g = gradeFor(v);
+          return `<tr>
+            <td class="kredit-cell">${sd.sem}</td><td class="nama">${m.nama}</td><td class="kredit-cell">${m.kredit}</td>
+            <td class="kredit-cell">${v!==null?fmt(v):'—'}</td>
+            <td>${g?`<span class="gred-pill ${g.cls}">${g.gred}</span>`:`<span class="gred-pill g-empty">–</span>`}</td>
+            <td class="mata-cell">${g?fmt(g.nilai):'—'}</td>
+            <td class="mata-cell">${g?fmt(g.nilai*m.kredit):'—'}</td>
+            <td class="tahap-txt">${g?g.tahap:'—'}</td>
+          </tr>`;
+        }).join('')).join('')}
+        </tbody>
+        <tfoot><tr>
+          <td colspan="6" class="jumlah-label">PNGK Keseluruhan (${fmt(cum.sumKredit,0)} kredit bergred diambil)</td>
+          <td colspan="2" class="jumlah-val">${cum.pngk!==null?fmt(cum.pngk):'—'}</td>
+        </tr></tfoot>
+      </table>
+    </div>
+  `;
+  return wrap;
+}
+
+/* ================= RENDER: REFERENCE TABLE (per active program's scheme) ================= */
+function buildRefGrid(){
+  const grid = document.getElementById('refGrid');
+  const label = document.getElementById('refGridLabel');
+  const table = currentProgram().gradeTable;
+  if(label) label.textContent = `Skema gred semasa: ${currentProgram().name} (${currentProgram().code})`;
+  const headers = ['Gred','Nilai Kredit','Julat Markah','Status / Tahap'];
+  grid.innerHTML = headers.map(h=>`<div class="h">${h}</div>`).join('') +
+    table.map(g=>`
+      <div class="c"><b>${g.gred}</b></div>
+      <div class="c">${fmt(g.nilai)}</div>
+      <div class="c">${g.min===0?`0 – ${fmt(g.max)}`:`${fmt(g.min)} – ${fmt(g.max)}`}</div>
+      <div class="c">${g.tahap}</div>
+    `).join('');
+}
+
+function buildStatusRefTable(){
+  const isKomputer = currentProgram().gradeTable === GRADE_TABLE_KOMPUTER;
+  const rows = isKomputer ? STATUS_CRITERIA_KOMPUTER : STATUS_CRITERIA_KEMAHIRAN;
+  const label = document.getElementById('statusRefLabel');
+  if(label) label.textContent = `Kriteria status semasa: ${currentProgram().name} (${currentProgram().code})`;
+  const table = document.getElementById('statusRefTable');
+  table.innerHTML = `
+    <thead><tr>
+      <th style="width:6%">Bil.</th>
+      <th style="width:16%">Status</th>
+      <th style="width:42%">Kriteria</th>
+      <th>Implikasi</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map((r,i)=>`
+        <tr>
+          <td class="kredit-cell">${i+1}.</td>
+          <td><span class="status-badge ${r.cls}">${r.status}</span></td>
+          <td class="tahap-txt" style="color:var(--text)"><ul style="margin:0;padding-left:16px;">${r.kriteria.map(k=>`<li style="margin-bottom:4px;">${k}</li>`).join('')}</ul></td>
+          <td class="tahap-txt" style="color:var(--text)"><ul style="margin:0;padding-left:16px;">${r.implikasi.map(k=>`<li style="margin-bottom:4px;">${k}</li>`).join('')}</ul></td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+/* ================= MAIN RENDER ================= */
+function renderAll(){
+  buildProgramSelector();
+  buildTabs();
+  buildRefGrid();
+  buildStatusRefTable();
+  panelsEl.innerHTML = '';
+  if(activeTab==='ringkasan'){
+    panelsEl.appendChild(renderDashboard());
+  } else {
+    const sd = currentProgram().curriculum.find(s=>s.sem===activeTab);
+    panelsEl.appendChild(renderSemesterPanel(sd));
+  }
+}
+
+document.getElementById('refToggle').addEventListener('click', ()=>{
+  const panel = document.getElementById('refPanel');
+  const open = panel.classList.toggle('open');
+  document.getElementById('refToggle').textContent = (open?'▾':'▸') + ' Papar Jadual Gred Rujukan';
+});
+
+document.getElementById('statusRefToggle').addEventListener('click', ()=>{
+  const panel = document.getElementById('statusRefPanel');
+  const open = panel.classList.toggle('open');
+  document.getElementById('statusRefToggle').textContent = (open?'▾':'▸') + ' Papar Kriteria Status Akademik';
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm(`Reset semua markah bagi program ${currentProgram().name}?`)) return;
+  currentProgram().curriculum.forEach(sd=>sd.modules.forEach(m=>{ curState()[m.kod] = {markah:null,hwStatus:''}; }));
+  renderAll();
+});
+
+buildRefGrid();
+buildStatusRefTable();
+updateCourseTag();
+renderAll();
+</script>
+</body>
+</html>
